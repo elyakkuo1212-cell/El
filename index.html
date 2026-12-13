@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaundryKu — Pesan & Cek Status Laundry</title>
+  <style>
+    :root {
+      --bg-outer: #f2f3f2;
+      --bg-app: #f4faf7;
+      --surface: #ffffff;
+      --primary: #2eb85c;
+      --primary-dark: #22994a;
+      --primary-soft: #e6f6ec;
+      --sage-card: #78b88e;
+      --accent-orange: #f28c28;
+      --danger-bg: #f8d7da;
+      --danger-text: #c92a2a;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow-card: 0 6px 18px rgba(17, 24, 39, 0.05);
+      --shadow-soft: 0 2px 8px rgba(17, 24, 39, 0.04);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-outer);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 12px;
+    }
+
+    /* Frame mobile agar menyerupai mockup aplikasi di browser */
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      min-height: 820px;
+      background: var(--bg-app);
+      border-radius: 28px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.09);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+
+    .screen {
+      display: none;
+      padding: 20px 18px 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #96c7a8;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .chat-icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--primary);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen-header-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.3px;
+    }
+
+    .page-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    /* 01 Beranda */
+    .hero-card {
+      background: var(--sage-card);
+      border-radius: var(--radius-lg);
+      padding: 110px 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-title {
+      font-size: 21px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .hero-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #1f2937;
+      margin-bottom: 16px;
+      max-width: 95%;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-orange {
+      background: var(--accent-orange);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(242, 140, 40, 0.25);
+    }
+
+    .btn-orange:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-white-outline {
+      background: var(--surface);
+      color: var(--text-main);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .features-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .feature-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #eef2f0;
+    }
+
+    .feature-icon {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .feature-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .section-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #eef2f0;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .step-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.3;
+    }
+
+    .quick-check-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+      cursor: pointer;
+    }
+
+    .quick-check-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hash-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .quick-check-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .quick-check-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .quick-check-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* 02 Layanan dan Harga */
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .service-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+    }
+
+    .service-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .service-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      flex-shrink: 0;
+    }
+
+    .service-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .service-price {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 2px 0 4px;
+    }
+
+    .est-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .btn-green-sm {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-green-sm:hover {
+      background: var(--primary-dark);
+    }
+
+    .delivery-info-card {
+      margin-top: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+    }
+
+    .truck-icon {
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    /* 03 Pemesanan */
+    .step-badge-pill {
+      margin-left: auto;
+      background: #e5e7eb;
+      color: #4b5563;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      box-shadow: var(--shadow-soft);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    textarea.form-control {
+      resize: none;
+      min-height: 62px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 10px;
+    }
+
+    .summary-footer-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 10px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+    }
+
+    .summary-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .summary-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .summary-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(46, 184, 92, 0.25);
+    }
+
+    .btn-primary-full:hover {
+      background: var(--primary-dark);
+    }
+
+    /* 04 Konfirmasi Pesanan */
+    .confirm-top {
+      text-align: center;
+      margin-top: 6px;
+      margin-bottom: 16px;
+    }
+
+    .check-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #9ecbb0;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .confirm-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .confirm-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .order-code-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+      margin-bottom: 12px;
+    }
+
+    .order-code-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .order-code-value {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .code-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      background: #f3f4f6;
+      color: var(--text-main);
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-wa {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+      margin-bottom: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+
+    .detail-key {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .detail-val {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .info-tip-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #eef2f0;
+      margin-bottom: 16px;
+    }
+
+    .btn-secondary-soft {
+      width: 100%;
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* 05 Cek Status */
+    .check-form-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+      margin-top: 16px;
+      margin-bottom: 14px;
+    }
+
+    .input-error-box {
+      background: var(--danger-bg);
+      color: #842029;
+      border: 1px solid #f5c2c7;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-error-box input {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: #721c24;
+      width: 100%;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .error-msg {
+      color: var(--danger-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .help-outline-btn {
+      width: 100%;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid #d1fae5;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      margin-top: 10px;
+    }
+
+    /* 06 Status Pesanan */
+    .status-hero-card {
+      background: #87be9a;
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .status-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+
+    .badge-sedang {
+      background: var(--accent-orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-code-big {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .status-est-line {
+      font-size: 11.5px;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .timeline-card {
+      background: #87be9a;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 12px;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 14px;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tl-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 3px;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .tl-dot.done {
+      background: #1f9d55;
+      border: 2px solid #fff;
+    }
+
+    .tl-dot.active {
+      background: var(--accent-orange);
+      border: 2px solid #fff;
+    }
+
+    .tl-dot.pending {
+      background: #e5e7eb;
+    }
+
+    .tl-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .tl-time {
+      font-size: 10.5px;
+      color: #1f2937;
+    }
+
+    .package-summary-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #eef2f0;
+      margin-bottom: 12px;
+    }
+
+    .status-bottom-btns {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-cek-lainnya {
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 4px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-plus-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: 3px solid #e6f6ec;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -18px auto 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(46, 184, 92, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+
+    <!-- 01 BERANDA -->
+    <section id="screen-home" class="screen active">
+      <div class="top-bar">
+        <div class="brand-left">
+          <div class="brand-avatar"></div>
+          <div class="brand-name">LaundryKu</div>
+        </div>
+        <button class="chat-icon-btn" onclick="hubungiCS()" title="Hubungi Admin">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="hero-card">
+        <h1 class="hero-title">Laundry bersih, status pesanan selalu jelas</h1>
+        <p class="hero-desc">Pesan dalam hitungan menit tanpa daftar akun pantau cucian dengan nomor pesanan</p>
+        <div class="hero-actions">
+          <button class="btn-orange" onclick="goToScreen('order')">Pesan Sekarang</button>
+          <button class="btn-white-outline" onclick="goToScreen('check')">Cek Status</button>
+        </div>
+      </div>
+
+      <div class="features-row">
+        <div class="feature-box">
+          <div class="feature-icon">🚚</div>
+          <div class="feature-label">Antar-jemput</div>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">🏷️</div>
+          <div class="feature-label">Harga jelas</div>
+        </div>
+        <div class="feature-box">
+          <div class="feature-icon">🕒</div>
+          <div class="feature-label">Estimasi pasti</div>
+        </div>
+      </div>
+
+      <div class="section-heading">Cara Memesan</div>
+      <div class="steps-row">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-text">Isi form pesanan</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-text">Dapat nomor pesanan</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-text">Cek Status kapan saja</div>
+        </div>
+      </div>
+
+      <div class="quick-check-card" onclick="goToScreen('check')">
+        <div class="quick-check-left">
+          <div class="hash-badge">#</div>
+          <div>
+            <div class="quick-check-title">Sudah punya nomor pesanan?</div>
+            <div class="quick-check-sub">Cek posisi cucianmu tanpa login.</div>
+          </div>
+        </div>
+        <div class="quick-check-link">Cek &rsaquo;</div>
+      </div>
+    </section>
+
+    <!-- 02 LAYANAN DAN HARGA -->
+    <section id="screen-services" class="screen">
+      <h1 class="page-title">Layanan dan Harga</h1>
+      <p class="page-subtitle">Harga Estimasi waktu jelas sebelum kamu memesan.</p>
+
+      <div class="service-list">
+        <div class="service-card">
+          <div class="service-left">
+            <div class="service-thumb"></div>
+            <div>
+              <div class="service-name">Cuci kiloan</div>
+              <div class="service-price">Rp 7.000 /Kg</div>
+              <span class="est-pill">🕒 Estimasi 2 hari</span>
+            </div>
+          </div>
+          <button class="btn-green-sm" onclick="pilihLayanan('Cuci kiloan')">Pesan</button>
+        </div>
+
+        <div class="service-card">
+          <div class="service-left">
+            <div class="service-thumb"></div>
+            <div>
+              <div class="service-name">Cuci Satuan</div>
+              <div class="service-price">Rp 15.000 /Kg</div>
+              <span class="est-pill">🕒 Estimasi 3 hari</span>
+            </div>
+          </div>
+          <button class="btn-green-sm" onclick="pilihLayanan('Cuci Satuan')">Pesan</button>
+        </div>
+
+        <div class="service-card">
+          <div class="service-left">
+            <div class="service-thumb"></div>
+            <div>
+              <div class="service-name">Setrika saja</div>
+              <div class="service-price">Rp 5.000 /Kg</div>
+              <span class="est-pill">🕒 Estimasi 1 hari</span>
+            </div>
+          </div>
+          <button class="btn-green-sm" onclick="pilihLayanan('Setrika saja')">Pesan</button>
+        </div>
+
+        <div class="service-card">
+          <div class="service-left">
+            <div class="service-thumb"></div>
+            <div>
+              <div class="service-name">Cuci sepatu dan tas</div>
+              <div class="service-price">Rp 35.000 /Pasang</div>
+              <span class="est-pill">🕒 Estimasi 3 hari</span>
+            </div>
+          </div>
+          <button class="btn-green-sm" onclick="pilihLayanan('Cuci sepatu dan tas')">Pesan</button>
+        </div>
+
+        <div class="service-card">
+          <div class="service-left">
+            <div class="service-thumb"></div>
+            <div>
+              <div class="service-name">Dry clean</div>
+              <div class="service-price">Rp 25.000 /Potong</div>
+              <span class="est-pill">🕒 Estimasi 4 hari</span>
+            </div>
+          </div>
+          <button class="btn-green-sm" onclick="pilihLayanan('Dry clean')">Pesan</button>
+        </div>
+      </div>
+
+      <div class="delivery-info-card">
+        <div class="truck-icon">🚚</div>
+        <div>
+          <div class="service-name">Antar - jemput tersedia</div>
+          <div class="quick-check-sub">Cek cakupan area dan biaya saat memesan.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 PEMESANAN -->
+    <section id="screen-order" class="screen">
+      <div class="screen-header-nav">
+        <button class="back-btn" onclick="goToScreen('services')">&lsaquo;</button>
+        <div>
+          <h1 class="page-title" style="font-size:19px;">Pesan Laundry</h1>
+          <div class="page-subtitle" style="margin-top:0;">Tanpa akun, isi data singkat.</div>
+        </div>
+        <span class="step-badge-pill">Langkah 1 dari 2</span>
+      </div>
+
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="form-group">
+          <label class="form-label" for="nama">Nama</label>
+          <input type="text" id="nama" class="form-control" value="Neng Eliya" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="noHp">Nomor HP</label>
+          <input type="text" id="noHp" class="form-control" value="08283273462734" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="alamat">Alamat Jemput</label>
+          <textarea id="alamat" class="form-control" required>Jl. Kedawung No. 565, Gerbang Coklat</textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="jenisLayanan">Jenis Layanan</label>
+            <select id="jenisLayanan" class="form-control" onchange="updateEstimasi()">
+              <option value="Cuci kiloan" selected>Cuci kiloan</option>
+              <option value="Cuci Satuan">Cuci Satuan</option>
+              <option value="Setrika saja">Setrika saja</option>
+              <option value="Cuci sepatu dan tas">Cuci sepatu dan tas</option>
+              <option value="Dry clean">Dry clean</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="berat">Berat (Kg)</label>
+            <input type="number" id="berat" class="form-control" value="3" min="1" step="0.5" oninput="updateEstimasi()" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="tanggalJemput">Tanggal Jemput</label>
+            <select id="tanggalJemput" class="form-control" onchange="updateEstimasi()">
+              <option value="Sel, 17 Nov" selected>Sel, 17 Nov</option>
+              <option value="Rab, 18 Nov">Rab, 18 Nov</option>
+              <option value="Kam, 19 Nov">Kam, 19 Nov</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="jamJemput">Jam Jemput</label>
+            <select id="jamJemput" class="form-control">
+              <option value="" selected>Jam jemput</option>
+              <option value="09.00">09.00</option>
+              <option value="13.00">13.00</option>
+              <option value="16.00">16.00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="catatan">Catatan (Opsional)</label>
+          <input type="text" id="catatan" class="form-control" placeholder="Contoh : Pisahkan baju putih" />
+        </div>
+
+        <div class="summary-footer-box">
+          <div class="summary-top-line">
+            <span class="summary-label">Estimasi biaya</span>
+            <span id="estHariBadge" class="est-pill">🕒 Selesai 2 hari</span>
+          </div>
+          <div id="estBiayaText" class="summary-price">Rp. 21.000</div>
+          <button type="submit" class="btn-primary-full">Lanjut ke Konfirmasi &rsaquo;</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 04 KONFIRMASI PESANAN -->
+    <section id="screen-confirm" class="screen">
+      <div class="confirm-top">
+        <div class="check-circle">&#10003;</div>
+        <h1 class="confirm-title">Pesanan Terkonfirmasi</h1>
+        <p class="confirm-sub">Simpan nomor ini untuk mengecek status cucianmu.</p>
+      </div>
+
+      <div class="order-code-card">
+        <div class="order-code-label">Nomor pesanan</div>
+        <div id="confNomorPesanan" class="order-code-value">LDR - 0012</div>
+        <div class="code-btn-row">
+          <button class="btn-copy" onclick="salinNomor()">&#128203; Salin nomor</button>
+          <button class="btn-wa" onclick="kirimWhatsApp()">&#128172; Kirim ke WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-row">
+          <span class="detail-key"><span class="dot-green"></span> Layanan</span>
+          <span id="confLayanan" class="detail-val">Cuci kiloan, 3 Kg</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key"><span class="dot-green"></span> Jemput</span>
+          <span id="confJemput" class="detail-val">Sel, 17 Nov, 09.00</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key"><span class="dot-green"></span> Estimasi selesai</span>
+          <span id="confSelesai" class="detail-val">Kamis, 19 Nov</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key"><span class="dot-green"></span> Estimasi biaya</span>
+          <span id="confBiaya" class="detail-val">Rp 21.000</span>
+        </div>
+      </div>
+
+      <div class="info-tip-box">
+        <span style="color:var(--primary); font-weight:700;">&#9432;</span>
+        <span>Tangkap layar nomor ini atau kirim ke WhatsApp supaya mudah dicari lagi.</span>
+      </div>
+
+      <button class="btn-primary-full" onclick="bukaStatusDariKonfirmasi()">Cek Status Pesanan</button>
+      <button class="btn-secondary-soft" onclick="goToScreen('home')">Kembali ke Beranda</button>
+    </section>
+
+    <!-- 05 CEK STATUS -->
+    <section id="screen-check" class="screen">
+      <h1 class="page-title">Cek Status Pesanan</h1>
+      <p class="page-subtitle">Masukkan nomor pesanan dan nomor HP yang kamu pakai saat memesan.</p>
+
+      <form class="check-form-card" onsubmit="prosesCekStatus(event)">
+        <div class="form-group">
+          <label class="form-label" for="cekNomor">Nomor Pesanan</label>
+          <div id="cekNomorWrap" class="input-error-box">
+            <span>#</span>
+            <input type="text" id="cekNomor" value="LDR - 0021" required />
+          </div>
+          <div id="cekErrorMsg" class="error-msg">Nomor pesanan tidak ditemukan</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cekHp">Nomor HP</label>
+          <input type="text" id="cekHp" class="form-control" value="0882533429312" required />
+        </div>
+
+        <button type="submit" class="btn-primary-full" style="margin-top:14px;">&#128269; Cek Status</button>
+      </form>
+
+      <div class="info-tip-box" style="margin-bottom:0;">
+        <span style="color:var(--primary); font-weight:700;">&#9432;</span>
+        <span>Nomor pesanan anda di layar konfirmasi dan pesan WhatsApp. Periksa kembali, lalu coba lagi.</span>
+      </div>
+
+      <button class="help-outline-btn" onclick="hubungiCS()">&#128172; Butuh Bantuan? Hubungi WhatsApp</button>
+    </section>
+
+    <!-- 06 STATUS PESANAN -->
+    <section id="screen-status" class="screen">
+      <div class="screen-header-nav">
+        <button class="back-btn" onclick="goToScreen('check')">&lsaquo;</button>
+        <h1 class="page-title" style="font-size:18px; margin:0 auto;">Status Pesanan</h1>
+        <div style="width:34px;"></div>
+      </div>
+
+      <div class="status-hero-card">
+        <div class="status-hero-top">
+          <span>Nomor Pesanan</span>
+          <span class="badge-sedang">Sedang dicuci</span>
+        </div>
+        <div id="stNomor" class="status-code-big">LDR - 0021</div>
+        <div id="stEstimasi" class="status-est-line">🕒 Perkiraan siap diantar Kamis, 19 Nov</div>
+      </div>
+
+      <div class="timeline-card">
+        <div class="timeline-item">
+          <div class="tl-dot done"></div>
+          <div>
+            <div class="tl-title">Dijemput</div>
+            <div class="tl-time">Sel, 17 Nov, 09.20</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-dot active"></div>
+          <div>
+            <div class="tl-title">Dicuci</div>
+            <div class="tl-time">Sel, 17 Nov, 13.00</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-dot pending"></div>
+          <div>
+            <div class="tl-title">Disetrika</div>
+            <div class="tl-time">Menunggu</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-dot pending"></div>
+          <div>
+            <div class="tl-title">Siap diantar</div>
+            <div class="tl-time">Menunggu</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-dot pending"></div>
+          <div>
+            <div class="tl-title">Selesai</div>
+            <div class="tl-time">Menunggu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="package-summary-card">
+        <span class="dot-green"></span>
+        <div>
+          <div id="stLayanan" class="service-name">Cuci Kiloan, 3 Kg</div>
+          <div id="stAlamat" class="quick-check-sub">Dijemput di alamat pelanggan</div>
+        </div>
+      </div>
+
+      <div class="status-bottom-btns">
+        <button class="btn-wa" style="padding:11px; border-radius:10px; font-size:12.5px;" onclick="kirimWhatsApp()">&#128172; Hubungi WhatsApp</button>
+        <button class="btn-cek-lainnya" onclick="goToScreen('check')">Cek Lainnya</button>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button id="nav-home" class="nav-item active" onclick="goToScreen('home')">
+        <span>&#8962;</span>
+        <span>Beranda</span>
+      </button>
+      <button id="nav-services" class="nav-item" onclick="goToScreen('services')">
+        <span>&#128230;</span>
+        <span>Layanan</span>
+      </button>
+      <button class="nav-plus-btn" onclick="goToScreen('order')" title="Pesan">+</button>
+      <button id="nav-status" class="nav-item" onclick="goToScreen('check')">
+        <span>&#128337;</span>
+        <span>Status</span>
+      </button>
+      <button id="nav-contact" class="nav-item" onclick="hubungiCS()">
+        <span>&#128172;</span>
+        <span>Kontak</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const LAYANAN_DATA = {
+      "Cuci kiloan": { harga: 7000, hari: 2, selesai: "Kamis, 19 Nov" },
+      "Cuci Satuan": { harga: 15000, hari: 3, selesai: "Jum'at, 20 Nov" },
+      "Setrika saja": { harga: 5000, hari: 1, selesai: "Rabu, 18 Nov" },
+      "Cuci sepatu dan tas": { harga: 35000, hari: 3, selesai: "Jum'at, 20 Nov" },
+      "Dry clean": { harga: 25000, hari: 4, selesai: "Sabtu, 21 Nov" }
+    };
+
+    // Data pesanan tersimpan (termasuk contoh valid LDR - 0012 dan LDR - 0021)
+    const ordersDB = {
+      "LDR - 0012": {
+        nomor: "LDR - 0012",
+        hp: "08283273462734",
+        layanan: "Cuci kiloan, 3 Kg",
+        jemput: "Sel, 17 Nov, 09.00",
+        selesai: "Kamis, 19 Nov",
+        biaya: "Rp 21.000",
+        alamat: "Jl. Kedawung No. 565, Gerbang Coklat"
+      },
+      "LDR - 0021": {
+        nomor: "LDR - 0021",
+        hp: "0882533429312",
+        layanan: "Cuci Kiloan, 3 Kg",
+        jemput: "Sel, 17 Nov, 09.20",
+        selesai: "Kamis, 19 Nov",
+        biaya: "Rp 21.000",
+        alamat: "Dijemput di alamat pelanggan"
+      }
+    };
+
+    let pesananAktif = ordersDB["LDR - 0012"];
+    let counterPesanan = 13;
+
+    function showToast(pesan) {
+      const toast = document.getElementById("toast");
+      toast.textContent = pesan;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function goToScreen(name) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById("screen-" + name);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+      if (name === "home") document.getElementById("nav-home").classList.add("active");
+      if (name === "services") document.getElementById("nav-services").classList.add("active");
+      if (name === "check" || name === "status") document.getElementById("nav-status").classList.add("active");
+
+      if (name === "order") updateEstimasi();
+      if (name === "check") {
+        document.getElementById("cekErrorMsg").classList.remove("show");
+      }
+
+      document.querySelector(".phone-frame").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function pilihLayanan(namaLayanan) {
+      document.getElementById("jenisLayanan").value = namaLayanan;
+      updateEstimasi();
+      goToScreen("order");
+    }
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka).toLocaleString("id-ID");
+    }
+
+    function updateEstimasi() {
+      const jenis = document.getElementById("jenisLayanan").value;
+      const berat = parseFloat(document.getElementById("berat").value) || 1;
+      const info = LAYANAN_DATA[jenis] || LAYANAN_DATA["Cuci kiloan"];
+      const total = info.harga * berat;
+
+      document.getElementById("estHariBadge").textContent = "🕒 Selesai " + info.hari + " hari";
+      document.getElementById("estBiayaText").textContent = "Rp. " + Number(total).toLocaleString("id-ID");
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const nama = document.getElementById("nama").value.trim();
+      const hp = document.getElementById("noHp").value.trim();
+      const alamat = document.getElementById("alamat").value.trim();
+      const jenis = document.getElementById("jenisLayanan").value;
+      const berat = parseFloat(document.getElementById("berat").value) || 1;
+      const tgl = document.getElementById("tanggalJemput").value;
+      const jam = document.getElementById("jamJemput").value || "09.00";
+
+      const info = LAYANAN_DATA[jenis] || LAYANAN_DATA["Cuci kiloan"];
+      const total = info.harga * berat;
+      const kode = "LDR - " + String(counterPesanan++).padStart(4, "0");
+
+      const dataBaru = {
+        nomor: kode,
+        nama,
+        hp,
+        layanan: `${jenis}, ${berat} Kg`,
+        jemput: `${tgl}, ${jam}`,
+        selesai: info.selesai,
+        biaya: formatRupiah(total),
+        alamat
+      };
+
+      ordersDB[kode] = dataBaru;
+      pesananAktif = dataBaru;
+
+      document.getElementById("confNomorPesanan").textContent = dataBaru.nomor;
+      document.getElementById("confLayanan").textContent = dataBaru.layanan;
+      document.getElementById("confJemput").textContent = dataBaru.jemput;
+      document.getElementById("confSelesai").textContent = dataBaru.selesai;
+      document.getElementById("confBiaya").textContent = dataBaru.biaya;
+
+      goToScreen("confirm");
+    }
+
+    function salinNomor() {
+      const kode = document.getElementById("confNomorPesanan").textContent.trim();
+      navigator.clipboard?.writeText(kode).catch(() => {});
+      showToast("Nomor pesanan " + kode + " disalin");
+    }
+
+    function kirimWhatsApp() {
+      const teks = encodeURIComponent(
+        `Halo LaundryKu, saya ingin mengecek/menyimpan pesanan dengan nomor ${pesananAktif.nomor} (${pesananAktif.layanan}).`
+      );
+      window.open("https://wa.me/?text=" + teks, "_blank");
+    }
+
+    function hubungiCS() {
+      const teks = encodeURIComponent("Halo LaundryKu, saya butuh bantuan terkait layanan laundry.");
+      window.open("https://wa.me/?text=" + teks, "_blank");
+    }
+
+    function bukaStatusDariKonfirmasi() {
+      tampilkanDetailStatus(pesananAktif);
+      goToScreen("status");
+    }
+
+    function prosesCekStatus(e) {
+      e.preventDefault();
+      const inputKode = document.getElementById("cekNomor").value.trim().toUpperCase();
+      const errEl = document.getElementById("cekErrorMsg");
+
+      const ditemukan = ordersDB[inputKode];
+      if (!ditemukan) {
+        errEl.classList.add("show");
+        showToast("Nomor pesanan tidak ditemukan");
+        return;
+      }
+
+      errEl.classList.remove("show");
+      pesananAktif = ditemukan;
+      tampilkanDetailStatus(ditemukan);
+      goToScreen("status");
+    }
+
+    function tampilkanDetailStatus(data) {
+      document.getElementById("stNomor").textContent = data.nomor;
+      document.getElementById("stEstimasi").textContent = "🕒 Perkiraan siap diantar " + data.selesai;
+      document.getElementById("stLayanan").textContent = data.layanan;
+      document.getElementById("stAlamat").textContent = "Dijemput di alamat pelanggan";
+    }
+
+    updateEstimasi();
+  </script>
+</body>
+</html>
